@@ -27,8 +27,8 @@ export const Introduksjon = ({ utfylling }: Props) => {
   const { innsendingtype, referanse } = useParamsMedType();
   const { løsStegOgGåTilNeste, isLoading, errorMessage } = useLøsStegOgGåTilNesteSteg(referanse);
 
-  const fraDato = new Date(utfylling.metadata.periode.fom);
-  const tilDato = new Date(utfylling.metadata.periode.tom);
+  const fraDato = parseISO(utfylling.metadata.periode.fom);
+  const tilDato = parseISO(utfylling.metadata.periode.tom);
 
   /**
    * Justering av helligdagsunntak gjøres i aap-meldekort-backend
@@ -115,9 +115,9 @@ export const Introduksjon = ({ utfylling }: Props) => {
                   <List.Item>
                     {t('client.steg.introduksjon.bulletList.item.1', {
                       tidligsteDato: formaterDatoMedMånedIBokstaver(
-                        new Date(utfylling.metadata.tidligsteInnsendingstidspunkt)
+                        parseISO(utfylling.metadata.tidligsteInnsendingstidspunkt)
                       ),
-                      senesteDato: formaterDatoMedMånedIBokstaver(new Date(utfylling.metadata.fristForInnsending)),
+                      senesteDato: formaterDatoMedMånedIBokstaver(parseISO(utfylling.metadata.fristForInnsending)),
                     })}
                   </List.Item>
                   {utfylling.metadata.harBrukerVedtakIKelvin && (

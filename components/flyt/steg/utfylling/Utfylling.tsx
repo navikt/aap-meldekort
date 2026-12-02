@@ -11,7 +11,7 @@ import { formaterDatoMedÅrForFrontend, hentUkeNummerForPeriode } from 'lib/util
 import { InnsendingType, useGåTilSteg, useParamsMedType } from 'lib/utils/url';
 import { useMellomlagring } from 'hooks/mellomlagreMeldekortHook';
 import { useTranslations } from 'next-intl';
-import { isSameDay } from 'date-fns';
+import { isSameDay, parseISO } from 'date-fns';
 
 interface Props {
   utfylling: UtfyllingResponse;
@@ -57,8 +57,8 @@ export const Utfylling = ({ utfylling }: Props) => {
     ? [...[{ ref: utfyllingKalenderId, message: skjemaError }], ...feltErrors]
     : feltErrors;
 
-  const fraDato = new Date(utfylling.metadata.periode.fom);
-  const tilDato = new Date(utfylling.metadata.periode.tom);
+  const fraDato = parseISO(utfylling.metadata.periode.fom);
+  const tilDato = parseISO(utfylling.metadata.periode.tom);
 
   const dager = useWatch({ control: form.control, name: 'dager' });
   useEffect(() => {

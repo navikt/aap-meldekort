@@ -13,6 +13,7 @@ import { useMellomlagring } from 'hooks/mellomlagreMeldekortHook';
 import { RadioGroupWrapper } from 'components/form/radiogroupwrapper/RadioGroupWrapper';
 import { useLøsStegOgGåTilNesteSteg } from 'hooks/løsStegOgGåTilNesteStegHook';
 import { useEffect } from 'react';
+import { parseISO } from 'date-fns';
 
 interface Props {
   utfylling: UtfyllingResponse;
@@ -57,8 +58,8 @@ export const FraværSpørsmål = ({ utfylling }: Props) => {
 
   const forrigeSteg = utfylling.tilstand.svar.harDuJobbet ? 'UTFYLLING' : 'SPØRSMÅL';
 
-  const fraDato = new Date(utfylling.metadata.periode.fom);
-  const tilDato = new Date(utfylling.metadata.periode.tom);
+  const fraDato = parseISO(utfylling.metadata.periode.fom);
+  const tilDato = parseISO(utfylling.metadata.periode.tom);
   return (
     <Form
       forrigeStegOnClick={() => gåTilSteg(forrigeSteg)}

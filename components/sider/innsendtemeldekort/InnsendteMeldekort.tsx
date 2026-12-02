@@ -12,6 +12,7 @@ import { useTranslations } from 'next-intl';
 
 import styles from 'components/navigationpanel/NavigationPanel.module.css';
 import { isSuccess } from 'lib/utils/api';
+import { parseISO } from 'date-fns';
 
 interface Props {
   innsendteMeldeperioder: HistoriskMeldeperiode[];
@@ -55,8 +56,8 @@ export const InnsendteMeldekort = ({ innsendteMeldeperioder }: Props) => {
                         <BodyShort size={'large'} weight={'semibold'}>
                           {t('client.innsendteMeldekort.innsendtMeldekort.title', {
                             uker: hentUkeNummerForPeriode(
-                              new Date(innsendtMeldekort.meldeperiode.fom),
-                              new Date(innsendtMeldekort.meldeperiode.tom)
+                              parseISO(innsendtMeldekort.meldeperiode.fom),
+                              parseISO(innsendtMeldekort.meldeperiode.tom)
                             ),
                           })}
                         </BodyShort>

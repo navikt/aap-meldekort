@@ -1,4 +1,4 @@
-import { eachWeekOfInterval, format, getISOWeek, isValid, parse } from 'date-fns';
+import { eachWeekOfInterval, format, getISOWeek, isValid, parse, parseISO } from 'date-fns';
 import { nb } from 'date-fns/locale';
 
 export const DATO_FORMATER = {
@@ -14,31 +14,35 @@ export const DATO_FORMATER = {
   EEEEdMMMM: 'EEEE d. MMMM',
 };
 
+function formaterDato(dato: Date | string, datoformat: string): string {
+  return format(typeof dato === 'string' ? parseISO(dato) : dato, datoformat, { locale: nb });
+}
+
 export function formaterDatoMedÅrForFrontend(dato?: Date | string): string {
   if (!dato) {
     return '';
   }
 
-  return format(dato, DATO_FORMATER.ddMMyyyy, { locale: nb });
+  return formaterDato(dato, DATO_FORMATER.ddMMyyyy);
 }
 export function formaterDatoUtenÅrForFrontend(dato: Date | string): string {
-  return format(dato, DATO_FORMATER.ddMM, { locale: nb }) + '.';
+  return formaterDato(dato, DATO_FORMATER.ddMM) + '.';
 }
 
 export function formaterDatoMedMånedIBokstaver(dato: Date | string): string {
-  return format(dato, DATO_FORMATER.dMMMM, { locale: nb });
+  return formaterDato(dato, DATO_FORMATER.dMMMM);
 }
 
 export function formaterDatoMedTidspunktForFrontend(dato: Date | string): string {
-  return format(dato, DATO_FORMATER.ddMMyyyy_HHmm, { locale: nb });
+  return formaterDato(dato, DATO_FORMATER.ddMMyyyy_HHmm);
 }
 
 export function formaterFullDatoMedDagOgMåndedIBokstaver(dato: Date | string): string {
-  return format(dato, DATO_FORMATER.EEEEddMMMMyyyy, { locale: nb });
+  return formaterDato(dato, DATO_FORMATER.EEEEddMMMMyyyy);
 }
 
 export function formaterDatoMedDagOgMånedIBokstaver(dato: Date | string): string {
-  return format(dato, DATO_FORMATER.EEEEdMMMM, { locale: nb });
+  return formaterDato(dato, DATO_FORMATER.EEEEdMMMM);
 }
 
 export const formaterDatoForBackend = (dato: Date) => {
@@ -46,8 +50,7 @@ export const formaterDatoForBackend = (dato: Date) => {
 };
 
 export function fullDag(date: string | Date): string {
-  const dato = new Date(date);
-  return format(dato, 'EEEE', { locale: nb });
+  return formaterDato(date, 'EEEE');
 }
 
 export const stringToDate = (value?: string | null, format: string = 'yyyy-MM-dd') => {

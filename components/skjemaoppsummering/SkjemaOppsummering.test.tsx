@@ -12,6 +12,7 @@ import {
   minimaltMeldekortFørBrukermeldtFravær,
 } from 'lib/utils/test/testdata';
 import { UtfyllingResponse } from 'lib/types/types';
+import { parseISO } from 'date-fns';
 
 describe('skjema oppsummering', () => {
   it('skal ha et felt for å vise hva som er besvart på om innbygger har vært i arbeid siste 14 dager', () => {
@@ -97,7 +98,9 @@ describe('skjema oppsummering', () => {
         .filter((dag) => dag.fravær === 'SYKDOM_ELLER_SKADE')
         .map((dag) => {
           expect(
-            within(sykdomsgruppe).getByText(storForbokstav(formaterFullDatoMedDagOgMåndedIBokstaver(dag.dato)))
+            within(sykdomsgruppe).getByText(
+              storForbokstav(formaterFullDatoMedDagOgMåndedIBokstaver(parseISO(dag.dato)))
+            )
           ).toBeVisible();
         });
     }
@@ -109,7 +112,7 @@ describe('skjema oppsummering', () => {
         .filter((dag) => dag.fravær === 'OMSORG_FØRSTE_SKOLEDAG_TILVENNING_ELLER_ANNEN_OPPFØLGING_BARN')
         .map((dag) => {
           expect(
-            within(skolegruppe).getByText(storForbokstav(formaterFullDatoMedDagOgMåndedIBokstaver(dag.dato)))
+            within(skolegruppe).getByText(storForbokstav(formaterFullDatoMedDagOgMåndedIBokstaver(parseISO(dag.dato))))
           ).toBeVisible();
         });
     }

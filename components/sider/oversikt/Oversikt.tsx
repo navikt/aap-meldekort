@@ -51,8 +51,8 @@ export const Oversikt = ({ kommendeMeldeperiode, harInnsendteMeldeperioder, visn
     !kommendeMeldeperiode?.manglerOpplysninger && kommendeMeldeperiode?.nesteMeldeperiode
       ? t('client.oversikt.sendMeldekort.klarTilUtfylling', {
           periode: hentUkeNummerForPeriode(
-            new Date(kommendeMeldeperiode.nesteMeldeperiode.meldeperiode.fom),
-            new Date(kommendeMeldeperiode.nesteMeldeperiode.meldeperiode.tom)
+            parseISO(kommendeMeldeperiode.nesteMeldeperiode.meldeperiode.fom),
+            parseISO(kommendeMeldeperiode.nesteMeldeperiode.meldeperiode.tom)
           ),
         })
       : t('client.oversikt.sendMeldekort.antallKlareMeldekort', {

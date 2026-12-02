@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import styles from './RegistrerFraværDialog.module.css';
+import { parseISO } from 'date-fns';
 
 interface Props {
   utfylling: UtfyllingResponse;
@@ -75,11 +76,11 @@ export const RegistrerFraværDialog = ({ utfylling, leggTilFravær, visDialog, s
                 control={form.control}
                 label={t('client.steg.fraværutfylling.dialog.dato.label')}
                 rules={{ required: t('client.steg.fraværutfylling.dialog.dato.error') }}
-                fromDate={new Date(utfyllingsdager[0].dato)}
-                toDate={new Date(utfyllingsdager[utfyllingsdager.length - 1].dato)}
+                fromDate={parseISO(utfyllingsdager[0].dato)}
+                toDate={parseISO(utfyllingsdager[utfyllingsdager.length - 1].dato)}
                 size={'medium'}
                 disabledDays={disabledDays}
-                defaultMonth={new Date(utfyllingsdager[0].dato)}
+                defaultMonth={parseISO(utfyllingsdager[0].dato)}
               />
               <RadioGroupWrapper
                 size={'medium'}
