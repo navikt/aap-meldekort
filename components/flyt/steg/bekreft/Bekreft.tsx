@@ -11,6 +11,7 @@ import { InnsendingType, useParamsMedType } from 'lib/utils/url';
 import { useTranslations } from 'next-intl';
 import { Link } from 'i18n/routing';
 import { ConfirmationPanel } from 'components/confirmationpanel/ConfirmationPanel';
+import { parseISO } from 'date-fns';
 
 interface Props {
   utfylling: UtfyllingResponse;
@@ -23,8 +24,8 @@ export const Bekreft = ({ utfylling }: Props) => {
   const [stemmerOpplysningene, setStemmerOpplysningene] = useState(false);
   const [formError, setFormError] = useState<string>();
 
-  const fraDato = new Date(utfylling.metadata.periode.fom);
-  const tilDato = new Date(utfylling.metadata.periode.tom);
+  const fraDato = parseISO(utfylling.metadata.periode.fom);
+  const tilDato = parseISO(utfylling.metadata.periode.tom);
 
   return (
     <Form

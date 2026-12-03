@@ -1,7 +1,7 @@
 import { DagSvar, UtfyllingResponse } from 'lib/types/types';
 import { BodyShort, FormSummary, HStack, Tag, VStack } from '@navikt/ds-react';
 import { MeldekortLenke } from 'components/meldekortlenke/MeldekortLenke';
-import { endOfWeek, format, getISOWeek, startOfWeek } from 'date-fns';
+import { endOfWeek, format, getISOWeek, parseISO, startOfWeek } from 'date-fns';
 import { useGåTilSteg } from 'lib/utils/url';
 import {
   formaterFullDatoMedDagOgMåndedIBokstaver,
@@ -33,19 +33,19 @@ export const SkjemaOppsummering = ({ utfylling, visLenkeTilbakeTilSteg = false }
 
   const meldeperiodeUker: Record<string, OppsummeringMeldeperiodeUke> = utfylling.tilstand.svar.dager.reduce(
     (acc, dag) => {
-      const ukeStart = format(startOfWeek(new Date(dag.dato), { weekStartsOn: 1 }), 'yyyy-MM-dd');
+      const ukeStart = startOfWeek(parseISO(dag.dato), { weekStartsOn: 1 });
+      const formatertUkeStart = format(ukeStart, 'yyyy-MM-dd');
 
-      if (!acc[ukeStart]) {
-        const parsedUkeStart = new Date(ukeStart);
-        acc[ukeStart] = {
+      if (!acc[formatertUkeStart]) {
+        acc[formatertUkeStart] = {
           dager: [],
-          ukeStart: parsedUkeStart,
-          ukeSlutt: endOfWeek(parsedUkeStart, { weekStartsOn: 1 }),
-          ukeNummer: getISOWeek(parsedUkeStart),
+          ukeStart: ukeStart,
+          ukeSlutt: endOfWeek(ukeStart, { weekStartsOn: 1 }),
+          ukeNummer: getISOWeek(ukeStart),
         };
       }
 
-      acc[ukeStart].dager.push({ ...dag });
+      acc[formatertUkeStart].dager.push({ ...dag });
 
       return acc;
     },
@@ -138,7 +138,7 @@ export const SkjemaOppsummering = ({ utfylling, visLenkeTilbakeTilSteg = false }
                               return (
                                 <HStack gap={'space-8'} key={dag.dato}>
                                   <BodyShort>
-                                    {storForbokstav(format(new Date(dag.dato), 'EEEE', { locale: nb }))}:
+                                    {storForbokstav(format(parseISO(dag.dato), 'EEEE', { locale: nb }))}:
                                   </BodyShort>
                                   <BodyShort>
                                     {t('client.steg.bekreft.oppsummering.antallTimerArbeidet.timerArbeidet', {
@@ -189,7 +189,7 @@ export const SkjemaOppsummering = ({ utfylling, visLenkeTilbakeTilSteg = false }
                           <VStack gap={'space-8'} key={`fravær-${dag.dato}`}>
                             <FormSummary.Value>
                               <HStack gap={'space-8'}>
-                                {storForbokstav(formaterFullDatoMedDagOgMåndedIBokstaver(dag.dato))}
+                                {storForbokstav(formaterFullDatoMedDagOgMåndedIBokstaver(parseISO(dag.dato)))}
                                 {skalViseTrekkTag(dag, utfylling.tilstand.svar.dager) && (
                                   <Tag variant={'outline'} data-color="warning" size="small">
                                     {t('client.steg.fraværutfylling.trekk.tag')}

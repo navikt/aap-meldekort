@@ -24,7 +24,7 @@ import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useLøsStegOgGåTilNesteSteg } from 'hooks/løsStegOgGåTilNesteStegHook';
 import { useGåTilSteg, useParamsMedType } from 'lib/utils/url';
 import { useEffect, useMemo, useState } from 'react';
-import { isSameDay } from 'date-fns';
+import { isSameDay, parseISO } from 'date-fns';
 import { RegistrertFravær } from 'components/registrertfravær/RegistrertFravær';
 import { useMellomlagring } from 'hooks/mellomlagreMeldekortHook';
 import { ExclamationmarkTriangleIcon, InformationSquareIcon } from '@navikt/aksel-icons';
@@ -45,7 +45,7 @@ export interface FraværFormFields {
 }
 
 function finnTimerForDag(dager: DagSvar[], dato: Date) {
-  return dager.find((dag) => isSameDay(dag.dato, dato))?.timerArbeidet || null;
+  return dager.find((dag) => isSameDay(parseISO(dag.dato), dato))?.timerArbeidet || null;
 }
 
 export const FraværUtfylling = ({ utfylling, tidligereRegistrertFravær }: Props) => {
@@ -61,7 +61,7 @@ export const FraværUtfylling = ({ utfylling, tidligereRegistrertFravær }: Prop
     defaultValues: {
       dager: utfylling.tilstand.svar.dager.filter(harRegistrertFraværPåDato).map((dag) => {
         return {
-          dato: new Date(dag.dato),
+          dato: parseISO(dag.dato),
           fravær: dag.fravær,
         };
       }),
@@ -80,11 +80,11 @@ export const FraværUtfylling = ({ utfylling, tidligereRegistrertFravær }: Prop
   });
 
   const dagerMedFraværOgRegistrertArbeid = utfylling.tilstand.svar.dager.filter((dag) =>
-    fields.some((felt) => isSameDay(felt.dato, dag.dato) && dag.timerArbeidet && dag.timerArbeidet > 0)
+    fields.some((felt) => isSameDay(felt.dato, parseISO(dag.dato)) && dag.timerArbeidet && dag.timerArbeidet > 0)
   );
 
-  const fraDato = new Date(utfylling.metadata.periode.fom);
-  const tilDato = new Date(utfylling.metadata.periode.tom);
+  const fraDato = parseISO(utfylling.metadata.periode.fom);
+  const tilDato = parseISO(utfylling.metadata.periode.tom);
   const inputDagerMedFravær = useWatch({ control: form.control, name: 'dager' });
 
   useEffect(() => {
@@ -185,7 +185,7 @@ export const FraværUtfylling = ({ utfylling, tidligereRegistrertFravær }: Prop
               <ul>
                 {dagerMedFraværOgRegistrertArbeid.map((dag) => (
                   <li key={dag.dato}>
-                    {storForbokstav(formaterFullDatoMedDagOgMåndedIBokstaver(dag.dato))},{' '}
+                    {storForbokstav(formaterFullDatoMedDagOgMåndedIBokstaver(parseISO(dag.dato)))},{' '}
                     {`${dag.timerArbeidet} ${dag.timerArbeidet === 1 ? 'time' : 'timer'}`}
                   </li>
                 ))}
@@ -242,7 +242,7 @@ function harRegistrertFraværPåDato(dag: DagSvar): dag is DagSvar & { fravær: 
 
 function mapDagerMedFravær(originalDager: DagSvar[], formDager?: FraværDag[]): DagSvar[] {
   return originalDager.map((utfyllingDag) => {
-    const fravær = formDager?.find((dag) => isSameDay(dag.dato, new Date(utfyllingDag.dato)))?.fravær ?? null;
+    const fravær = formDager?.find((dag) => isSameDay(dag.dato, parseISO(utfyllingDag.dato)))?.fravær ?? null;
 
     return {
       dato: utfyllingDag.dato,

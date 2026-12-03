@@ -12,7 +12,7 @@ import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
 import { RadioGroupWrapper } from 'components/form/radiogroupwrapper/RadioGroupWrapper';
-import { isSameDay } from 'date-fns';
+import { isSameDay, parseISO } from 'date-fns';
 
 interface Props {
   utfylling: UtfyllingResponse;
@@ -35,8 +35,8 @@ export const Spørsmål = ({ utfylling }: Props) => {
     },
   });
 
-  const fraDato = new Date(utfylling.metadata.periode.fom);
-  const tilDato = new Date(utfylling.metadata.periode.tom);
+  const fraDato = parseISO(utfylling.metadata.periode.fom);
+  const tilDato = parseISO(utfylling.metadata.periode.tom);
 
   const harDuJobbetValue = useWatch({ control: form.control, name: 'harDuJobbet' });
 

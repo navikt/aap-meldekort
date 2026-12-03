@@ -1,6 +1,6 @@
 'use client';
 
-import { endOfWeek, format, getISOWeek, startOfWeek } from 'date-fns';
+import { endOfWeek, format, getISOWeek, parseISO, startOfWeek } from 'date-fns';
 import { FieldArrayWithId, useFieldArray, useFormContext } from 'react-hook-form';
 
 import { MeldepliktFormFields, replaceCommasWithDots } from 'components/flyt/steg/utfylling/Utfylling';
@@ -31,19 +31,19 @@ export const UtfyllingKalender = () => {
 
   const meldeperiodeUker: Record<string, MeldeperiodeUke> = fields.reduce(
     (acc, field, index) => {
-      const ukeStart = format(startOfWeek(new Date(field.dag), { weekStartsOn: 1 }), 'yyyy-MM-dd');
+      const ukeStart = startOfWeek(parseISO(field.dag), { weekStartsOn: 1 });
+      const formatertUkeStart = format(ukeStart, 'yyyy-MM-dd');
 
-      if (!acc[ukeStart]) {
-        const parsedUkeStart = new Date(ukeStart);
-        acc[ukeStart] = {
+      if (!acc[formatertUkeStart]) {
+        acc[formatertUkeStart] = {
           felter: [],
-          ukeStart: parsedUkeStart,
-          ukeSlutt: endOfWeek(parsedUkeStart, { weekStartsOn: 1 }),
-          ukeNummer: getISOWeek(parsedUkeStart),
+          ukeStart: ukeStart,
+          ukeSlutt: endOfWeek(ukeStart, { weekStartsOn: 1 }),
+          ukeNummer: getISOWeek(ukeStart),
         };
       }
 
-      acc[ukeStart].felter.push({ ...field, index });
+      acc[formatertUkeStart].felter.push({ ...field, index });
 
       return acc;
     },
